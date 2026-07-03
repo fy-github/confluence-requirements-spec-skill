@@ -1,0 +1,4 @@
+interface:
+  display_name: "Confluence Requirements Spec"
+  short_description: "Turn PRD notes into specs and maintain a local design library"
+  default_prompt: "Use $confluence-requirements-spec to turn rough requirements, PRD notes, screenshots, documents, or Figma links into a complete Confluence Wiki Markup specification with acceptance criteria, retrieving and updating local library-style requirement context when useful."
