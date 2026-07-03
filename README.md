@@ -1,19 +1,28 @@
 # Confluence Requirements Spec Skill
 
-`confluence-requirements-spec` is a reusable Codex/agent skill for turning rough product requirements into complete Confluence Wiki Markup specifications. It is designed for PRDs, requirement reviews, permissions and visibility rules, state transitions, acceptance criteria, Jira breakdowns, and test matrices.
+`confluence-requirements-spec` 是一个面向产品需求整理、需求评审和测试设计的 Agent Skill。它可以把零散的口头需求、PRD 草稿、截图、Figma 链接或需求文档整理成可交付的 Confluence Wiki Markup 规格说明，并补齐验收标准、追踪矩阵、权限/可见性/状态流转等关键规则。
 
-The skill also supports a local "library catalog" workflow: before design or review, it can retrieve related local notes; after final output, it can capture reusable conclusions as searchable local knowledge so future reviews can cross-check adjacent features instead of guessing in isolation.
+这个 Skill 还内置了“本地知识库 / 图书馆目录”机制：在设计或评审前检索相关历史设计，在最终输出后沉淀可复用结论，帮助后续评审从关联模块出发，减少孤立判断和猜测。
 
-## What It Does
+## 适用场景
 
-- Converts messy requirement notes into structured Confluence Wiki Markup.
-- Separates existence, visibility, permission, searchability, deletion, migration, and audit behavior.
-- Produces testable acceptance criteria and optional traceability matrices.
-- Handles source inputs from documents, screenshots, images, Figma links, spreadsheets, PDFs, and web links when the host agent provides suitable tools.
-- Reviews requirement documents and test cases with an emphasis on role-specific behavior, server-side permission enforcement, search/export leakage, deletion semantics, and repeated lifecycle operations.
-- Maintains reusable local design knowledge using a library-style note format when the environment allows writing.
+- 将粗略需求整理成 Confluence Wiki Markup PRD
+- 评审需求文档，指出权限、搜索、删除、迁移、状态流转等缺口
+- 根据需求生成验收标准、用户故事、Jira 拆分或测试矩阵
+- 从截图、图片、文档、Figma 链接中抽取需求规则
+- 梳理多角色、多租户、项目树、用户组、设备、权限和可见性规则
+- 在多次修订后沉淀可复用的需求编写和评审规范
 
-## Repository Layout
+## 核心能力
+
+- **结构化需求**：把零散输入拆成背景、名词定义、核心原则、业务规则、验收标准和待确认问题。
+- **权限与可见性建模**：区分存在、可见、可搜索、可导出、可操作、可删除和审计保留。
+- **状态流转补齐**：适合处理邀请、审批、删除、恢复、迁移、转换、重复操作等生命周期规则。
+- **多来源输入处理**：支持文档、截图、PDF、表格、Figma、网页等来源的需求抽取流程。
+- **评审导向输出**：帮助发现角色边界、服务端越权、搜索泄露、历史数据迁移、深链访问等风险。
+- **本地知识库沉淀**：自动维护“图书馆目录式”笔记，记录稳定设计结论和跨模块关联。
+
+## 仓库结构
 
 ```text
 .
@@ -45,64 +54,73 @@ The skill also supports a local "library catalog" workflow: before design or rev
     └── validate_confluence_spec.py
 ```
 
-## Install
+## 安装方式
 
-Copy this folder into your Codex skills directory:
+将仓库克隆到 Codex skills 目录：
+
+```bash
+git clone https://github.com/fy-github/confluence-requirements-spec-skill.git ~/.codex/skills/confluence-requirements-spec
+```
+
+或者手动复制：
 
 ```bash
 mkdir -p ~/.codex/skills
 cp -R confluence-requirements-spec-skill ~/.codex/skills/confluence-requirements-spec
 ```
 
-Or clone it directly:
+安装后重启或刷新 Agent 会话，让 Skill 元数据重新加载。
 
-```bash
-git clone https://github.com/fy-github/confluence-requirements-spec-skill.git ~/.codex/skills/confluence-requirements-spec
-```
+## 使用示例
 
-Restart or refresh your agent session so the skill metadata is discovered.
-
-## Usage Examples
-
-Use the skill by name in a prompt:
+整理粗略需求：
 
 ```text
-Use $confluence-requirements-spec to turn this rough permission requirement into a Confluence PRD with acceptance criteria.
+使用 $confluence-requirements-spec，把下面这段权限需求整理成 Confluence PRD，并补充验收标准。
 ```
+
+评审需求文档：
 
 ```text
-Use $confluence-requirements-spec to review this requirement document and add comments for missing permission, search, deletion, and migration rules.
+使用 $confluence-requirements-spec，评审这个需求文档，把问题和建议以批注方式标到对应文字上。
 ```
+
+生成 Jira 和测试矩阵：
 
 ```text
-Use $confluence-requirements-spec to create Jira tickets and a QA traceability matrix from these PRD notes.
+使用 $confluence-requirements-spec，根据这份 PRD 拆 Jira，并生成需求追踪矩阵和 QA 验收标准。
 ```
 
-## Local Knowledge Library
+## 本地知识库机制
 
-For design and review tasks, the skill can maintain local library-style notes. The intent is to store final reusable design conclusions, not chat transcripts or sensitive details.
+设计或评审前，Skill 会尝试从本地知识库中检索相关模块，例如同一项目、同一业务中心、相邻页面、共享权限模型或历史迁移规则。
 
-The preferred note location is:
+默认知识库位置：
 
 ```text
 ~/.codex/memories/extensions/ad_hoc/notes/
 ```
 
-If that location is unavailable, the skill falls back to a workspace-local `.requirements-knowledge/notes/` directory or emits a pending note for user approval, depending on host-agent policy.
+如果该路径不可用，则按运行环境策略退回到工作区内的：
 
-Captured notes are structured like a library catalog:
+```text
+.requirements-knowledge/notes/
+```
 
-- source artifacts
-- final reviewed or designed outputs
-- shelf path / module path
-- core design conclusions
-- cross-feature relationships
-- open questions worth rechecking
-- reusable review heuristics
+每条知识库笔记会尽量按“图书馆目录”组织：
 
-## Validation
+- 来源文档和最终产物
+- 项目 / 阶段 / 模块书架路径
+- 核心设计结论
+- 跨功能关联关系
+- 未来需要复查的开放问题
+- 可复用评审启发
 
-Run the bundled checks:
+知识库不会用于覆盖当前需求原文，只用于补充关联视角。当前文档和用户最新说明始终优先。
+
+## 校验命令
+
+运行脚本测试：
 
 ```bash
 python3 scripts/test_validate_confluence_spec.py
@@ -110,14 +128,22 @@ python3 scripts/test_parse_figma_url.py
 python3 -m py_compile scripts/*.py
 ```
 
-Validate a generated Confluence Wiki Markup document:
+校验生成后的 Confluence Wiki Markup 文档：
 
 ```bash
 python3 scripts/validate_confluence_spec.py path/to/spec.confluence.txt
 python3 scripts/validate_confluence_spec.py --require-search-matrix --require-state-table --require-traceability-matrix path/to/spec.confluence.txt
 ```
 
-## Privacy Notes
+## 隐私与脱敏
 
-The skill is designed to avoid storing one-off secrets, credentials, customer identifiers, private URLs, or project-specific facts unless the user explicitly requests a reusable glossary entry. Review generated local library notes before sharing them publicly.
+Skill 的本地知识库机制只应沉淀可复用的设计结论，不应保存：
+
+- 密码、Token、Cookie、密钥
+- 私有账号、客户标识、生产环境地址
+- 受访问控制保护的内部链接
+- 长篇原始需求全文
+- 一次性过程日志或工具输出
+
+公开分享前，请再次检查本地知识库笔记和示例文件是否包含项目私有信息。
 
